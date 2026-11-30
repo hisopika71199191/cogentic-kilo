@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cogentic-Kilo — Framework &amp; Architecture Design</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --bg-elev: #121826;
+      --bg-card: #161e2e;
+      --bg-code: #0d1320;
+      --border: #253147;
+      --border-soft: #1d273b;
+      --text: #e6edf7;
+      --text-muted: #9aa9c1;
+      --text-dim: #6f809c;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.14);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.14);
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.14);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      --mono: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    [data-theme="light"] {
+      --bg: #f6f8fc;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-code: #f0f4fa;
+      --border: #d7e0ee;
+      --border-soft: #e6ecf5;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --text-dim: #6b7280;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.10);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.10);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.10);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.10);
+      --cyan: #0891b2;
+      --cyan-soft: rgba(8, 145, 178, 0.10);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: var(--mono); }
+    code {
+      background: var(--bg-code);
+      border: 1px solid var(--border-soft);
+      padding: 0.12rem 0.38rem;
+      border-radius: 5px;
+      font-size: 0.88em;
+    }
+    pre {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      margin: 0.8rem 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 84%, transparent);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    .nav-links a { color: var(--text-muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.38rem 0.75rem;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2.2rem 1.5rem 4rem;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--bg-elev) 0%, var(--bg-card) 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.2rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 2.2rem;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.28rem 0.68rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
+    }
+    .hero h1 {
+      margin: 0 0 0.7rem;
+      font-size: clamp(1.75rem, 3vw, 2.45rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--text-muted);
+      max-width: 78ch;
+      font-size: 1.02rem;
+    }
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.85rem;
+      margin-top: 1.5rem;
+    }
+    .meta-pill {
+      background: var(--bg-code);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+    }
+    .meta-pill .label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+    }
+    .meta-pill .value {
+      font-weight: 600;
+      margin-top: 0.2rem;
+      font-size: 0.95rem;
+    }
+
+    section { margin-bottom: 2.75rem; }
+    .section-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .section-title h2 {
+      margin: 0;
+      font-size: 1.38rem;
+      letter-spacing: -0.015em;
+    }
+    .section-title span {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.1rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem 1.3rem;
+      box-shadow: var(--shadow);
+    }
+    .card h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.04rem;
+    }
+    .card p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.14rem 0.52rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      font-family: var(--mono);
+    }
+    .b-blue { background: var(--accent-soft); color: var(--accent); }
+    .b-green { background: var(--green-soft); color: var(--green); }
+    .b-amber { background: var(--amber-soft); color: var(--amber); }
+    .b-red { background: var(--red-soft); color: var(--red); }
+    .b-purple { background: var(--purple-soft); color: var(--purple); }
+    .b-cyan { background: var(--cyan-soft); color: var(--cyan); }
+
+    .diagram-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+    svg text { font-family: var(--sans); }
+    svg .mono { font-family: var(--mono); }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 0.75rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .step-list {
+      display: grid;
+      gap: 0.85rem;
+    }
+    .step-item {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 0.9rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      align-items: start;
+    }
+    .step-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+    .step-item h4 { margin: 0 0 0.25rem; font-size: 0.98rem; }
+    .step-item p { margin: 0; color: var(--text-muted); font-size: 0.9rem; }
+
+    .callout {
+      border-left: 3px solid var(--accent);
+      background: var(--bg-elev);
+      padding: 0.95rem 1.1rem;
+      border-radius: 0 10px 10px 0;
+      border-top: 1px solid var(--border-soft);
+      border-right: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+      margin-top: 1rem;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+    .callout strong { color: var(--text); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Cogentic-Kilo Architecture</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#principles">Principles</a>
+        <a href="#topology">Topology</a>
+        <a href="#roles">Agent Roles</a>
+        <a href="#loop">Round Lifecycle</a>
+        <a href="#triage">Lean 4 Post-Acceptance</a>
+        <a href="#memory">Memory Schema</a>
+      </nav>
+      <button class="theme-btn" id="themeToggle" type="button">Toggle Light/Dark</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">Framework &amp; Architecture Design • arXiv:2609.40324 Adaptation</div>
+      <h1>Cogentic Multi-Agent Prove–Verify Harness for Kilo Code</h1>
+      <p>
+        A native Kilo Code multi-agent orchestration mode running a pure <strong>natural-language prove–verify loop</strong>
+        with an optional <strong>post-acceptance Lean 4 formalizer</strong> and two-way failure triage. One primary
+        orchestrator coordinates seven isolated subagent roles across persistent on-disk artifacts
+        (<code>.cogentic/</code>), compounding verified intermediate lemmas across rounds and filtering shared blind
+        spots before any solution is accepted.
+      </p>
+      <div class="meta-strip">
+        <div class="meta-pill">
+          <div class="label">Primary Mode</div>
+          <div class="value"><code>cogentic</code> (Orchestrator)</div>
+        </div>
+        <div class="meta-pill">
+          <div class="label">Subagent Roles</div>
+          <div class="value">7 Specialized Subagents</div>
+        </div>
+        <div class="meta-pill">
+          <div class="label">Discovery Medium</div>
+          <div class="value">Natural-Language Prose</div>
+        </div>
+        <div class="meta-pill">
+          <div class="label">Optional Certification</div>
+          <div class="value">Post-Acceptance Lean 4 + Triage</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="principles">
+      <div class="section-title">
+        <h2>1. Core Design Principles</h2>
+        <span>Separation of Concerns</span>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Zero-Trust Adversarial Verification</h3>
+          <p>
+            Verifiers operate under a <em>guilty-until-proven-innocent</em> rule: every claim, quantifier swap, boundary
+            condition, and ledger citation is treated as flawed until explicitly justified.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Context Isolation &amp; Anti-Groupthink</h3>
+          <p>
+            Provers never read sibling live drafts or raw monolithic failure dumps. Independent summarizers write
+            targeted briefings per slot so parallel branches explore genuinely distinct paths.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Two-Tier Consensus Gate</h3>
+          <p>
+            A proof passes only if it clears <strong>both</strong> an isolated line-by-line check
+            (<code>cogentic-verifier</code>) and a side-by-side cross-draft audit (<code>cogentic-comparator</code>)
+            designed to expose shared blind spots.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Compound Progress via Verified Ledger</h3>
+          <p>
+            Even when full drafts fail, <code>cogentic-auditor</code> salvages promising sub-claims, rewrites them as
+            self-contained lemmas, verifies them from scratch, and promotes them to <code>verified-ledger.md</code>.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Process-Level Meta-Adaptation</h3>
+          <p>
+            <code>cogentic-advisor</code> inspects verification logs across rounds without solving math itself, pruning
+            recurring failure patterns by updating <code>standing-instructions.md</code>.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Natural-Language Speed + Post-Check Lean 4</h3>
+          <p>
+            Discovery runs strictly in natural-language prose without Lean syntax friction. When enabled,
+            <code>cogentic-formalizer</code> runs only <em>after</em> acceptance, separating genuine mathematical gaps
+            from Mathlib/tactic bottlenecks.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="topology">
+      <div class="section-title">
+        <h2>2. System Topology &amp; Control Flow</h2>
+        <span>Iterative Prove–Verify Loop + Post-Acceptance Formalization</span>
+      </div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 1120 620" width="100%" height="auto" role="img" aria-label="Cogentic Multi-Agent Architecture Diagram">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f8cff" />
+            </marker>
+            <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+            </marker>
+            <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+            </marker>
+            <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" />
+            </marker>
+          </defs>
+
+          <!-- Persistent Memory Column (Left) -->
+          <rect x="20" y="20" width="236" height="576" rx="14" fill="rgba(79,140,255,0.06)" stroke="#253147" stroke-dasharray="6 4" />
+          <text x="138" y="46" text-anchor="middle" fill="#9aa9c1" font-size="12" font-weight="700">PERSISTENT STATE (.cogentic/)</text>
+
+          <rect x="38" y="66" width="200" height="72" rx="10" fill="#161e2e" stroke="#34d399" />
+          <text x="138" y="92" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700" class="mono">verified-ledger.md</text>
+          <text x="138" y="112" text-anchor="middle" fill="#9aa9c1" font-size="11">Auditor-certified lemmas</text>
+          <text x="138" y="127" text-anchor="middle" fill="#9aa9c1" font-size="11">&amp; impossibility results</text>
+
+          <rect x="38" y="158" width="200" height="72" rx="10" fill="#161e2e" stroke="#fbbf24" />
+          <text x="138" y="184" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700" class="mono">record.md</text>
+          <text x="138" y="204" text-anchor="middle" fill="#9aa9c1" font-size="11">Round attempts, strategies</text>
+          <text x="138" y="219" text-anchor="middle" fill="#9aa9c1" font-size="11">&amp; exact verifier/Lean flaws</text>
+
+          <rect x="38" y="250" width="200" height="72" rx="10" fill="#161e2e" stroke="#a78bfa" />
+          <text x="138" y="276" text-anchor="middle" fill="#a78bfa" font-size="12" font-weight="700" class="mono">standing-instructions.md</text>
+          <text x="138" y="296" text-anchor="middle" fill="#9aa9c1" font-size="11">Dynamic rules &amp; rigor checks</text>
+          <text x="138" y="311" text-anchor="middle" fill="#9aa9c1" font-size="11">tuned by Process Advisor</text>
+
+          <rect x="38" y="342" width="200" height="72" rx="10" fill="#161e2e" stroke="#4f8cff" />
+          <text x="138" y="368" text-anchor="middle" fill="#4f8cff" font-size="13" font-weight="700" class="mono">problem.md</text>
+          <text x="138" y="388" text-anchor="middle" fill="#9aa9c1" font-size="11">Canonical statement, domains</text>
+          <text x="138" y="403" text-anchor="middle" fill="#9aa9c1" font-size="11">&amp; lean4_post_check flag</text>
+
+          <rect x="38" y="434" width="200" height="66" rx="10" fill="#161e2e" stroke="#22d3ee" />
+          <text x="138" y="460" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="700" class="mono">rounds/round-NN/</text>
+          <text x="138" y="480" text-anchor="middle" fill="#9aa9c1" font-size="11">briefings / drafts / verdicts</text>
+
+          <rect x="38" y="516" width="200" height="64" rx="10" fill="#161e2e" stroke="#253147" />
+          <text x="138" y="542" text-anchor="middle" fill="#e6edf7" font-size="12" font-weight="700" class="mono">formalization/report.md</text>
+          <text x="138" y="562" text-anchor="middle" fill="#9aa9c1" font-size="11">Lean 4 post-check triage</text>
+
+          <!-- Orchestrator -->
+          <rect x="455" y="20" width="400" height="66" rx="12" fill="#161e2e" stroke="#4f8cff" stroke-width="2" />
+          <text x="655" y="46" text-anchor="middle" fill="#4f8cff" font-size="14" font-weight="700">cogentic (Primary Orchestrator)</text>
+          <text x="655" y="67" text-anchor="middle" fill="#9aa9c1" font-size="12">Partitions K directions • Natural-language loop • Post-check triage</text>
+
+          <!-- Summarizers -->
+          <rect x="315" y="118" width="205" height="56" rx="10" fill="#161e2e" stroke="#253147" />
+          <text x="417" y="142" text-anchor="middle" fill="#e6edf7" font-size="12" font-weight="700" class="mono">cogentic-summarizer (1)</text>
+          <text x="417" y="160" text-anchor="middle" fill="#9aa9c1" font-size="11">Independent briefing slot 1</text>
+
+          <rect x="552" y="118" width="205" height="56" rx="10" fill="#161e2e" stroke="#253147" />
+          <text x="654" y="142" text-anchor="middle" fill="#e6edf7" font-size="12" font-weight="700" class="mono">cogentic-summarizer (2)</text>
+          <text x="654" y="160" text-anchor="middle" fill="#9aa9c1" font-size="11">Independent briefing slot 2</text>
+
+          <rect x="790" y="118" width="205" height="56" rx="10" fill="#161e2e" stroke="#253147" />
+          <text x="892" y="142" text-anchor="middle" fill="#e6edf7" font-size="12" font-weight="700" class="mono">cogentic-summarizer (K)</text>
+          <text x="892" y="160" text-anchor="middle" fill="#9aa9c1" font-size="11">Independent briefing slot K</text>
+
+          <!-- Provers -->
+          <rect x="315" y="204" width="205" height="58" rx="10" fill="#161e2e" stroke="#22d3ee" />
+          <text x="417" y="228" text-anchor="middle" fill="#22d3ee" font-size="12" font-weight="700" class="mono">cogentic-prover (1)</text>
+          <text x="417" y="246" text-anchor="middle" fill="#9aa9c1" font-size="11">Natural-language proof draft</text>
+
+          <rect x="552" y="204" width="205" height="58" rx="10" fill="#161e2e" stroke="#22d3ee" />
+          <text x="654" y="228" text-anchor="middle" fill="#22d3ee" font-size="12" font-weight="700" class="mono">cogentic-prover (2)</text>
+          <text x="654" y="246" text-anchor="middle" fill="#9aa9c1" font-size="11">Isolated from sibling drafts</text>
+
+          <rect x="790" y="204" width="205" height="58" rx="10" fill="#161e2e" stroke="#22d3ee" />
+          <text x="892" y="228" text-anchor="middle" fill="#22d3ee" font-size="12" font-weight="700" class="mono">cogentic-prover (K)</text>
+          <text x="892" y="246" text-anchor="middle" fill="#9aa9c1" font-size="11">Parallel exploration</text>
+
+          <!-- Verifiers -->
+          <rect x="315" y="292" width="205" height="56" rx="10" fill="#161e2e" stroke="#f87171" />
+          <text x="417" y="316" text-anchor="middle" fill="#f87171" font-size="12" font-weight="700" class="mono">cogentic-verifier (1)</text>
+          <text x="417" y="334" text-anchor="middle" fill="#9aa9c1" font-size="11">Zero-trust isolated check</text>
+
+          <rect x="552" y="292" width="205" height="56" rx="10" fill="#161e2e" stroke="#f87171" />
+          <text x="654" y="316" text-anchor="middle" fill="#f87171" font-size="12" font-weight="700" class="mono">cogentic-verifier (2)</text>
+          <text x="654" y="334" text-anchor="middle" fill="#9aa9c1" font-size="11">Zero-trust isolated check</text>
+
+          <rect x="790" y="292" width="205" height="56" rx="10" fill="#161e2e" stroke="#f87171" />
+          <text x="892" y="316" text-anchor="middle" fill="#f87171" font-size="12" font-weight="700" class="mono">cogentic-verifier (K)</text>
+          <text x="892" y="334" text-anchor="middle" fill="#9aa9c1" font-size="11">Zero-trust isolated check</text>
+
+          <!-- Comparator -->
+          <rect x="455" y="378" width="400" height="56" rx="12" fill="#161e2e" stroke="#fbbf24" stroke-width="1.5" />
+          <text x="655" y="402" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700" class="mono">cogentic-comparator (Side-by-Side Gate)</text>
+          <text x="655" y="420" text-anchor="middle" fill="#9aa9c1" font-size="11">Cross-examines all K drafts &amp; verdicts • Detects shared blind spots</text>
+
+          <!-- Auditor / Advisor / Final Solution -->
+          <rect x="315" y="464" width="235" height="56" rx="10" fill="#161e2e" stroke="#34d399" />
+          <text x="432" y="487" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700" class="mono">cogentic-auditor</text>
+          <text x="432" y="505" text-anchor="middle" fill="#9aa9c1" font-size="11">Modes A/B/C: Ledger, Prose &amp; Fidelity</text>
+
+          <rect x="572" y="464" width="220" height="56" rx="10" fill="#161e2e" stroke="#a78bfa" />
+          <text x="682" y="487" text-anchor="middle" fill="#a78bfa" font-size="12" font-weight="700" class="mono">cogentic-advisor</text>
+          <text x="682" y="505" text-anchor="middle" fill="#9aa9c1" font-size="11">Tunes standing-instructions.md</text>
+
+          <rect x="815" y="464" width="265" height="56" rx="10" fill="rgba(52,211,153,0.14)" stroke="#34d399" />
+          <text x="947" y="487" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">Accepted NL Manuscript</text>
+          <text x="947" y="505" text-anchor="middle" fill="#e6edf7" font-size="11" class="mono">.cogentic/final-solution.md</text>
+
+          <!-- Optional Post-Acceptance Formalizer -->
+          <rect x="572" y="544" width="508" height="52" rx="10" fill="#161e2e" stroke="#22d3ee" stroke-dasharray="5 3" />
+          <text x="826" y="566" text-anchor="middle" fill="#22d3ee" font-size="12" font-weight="700" class="mono">cogentic-formalizer (Optional Post-Acceptance Lean 4)</text>
+          <text x="826" y="584" text-anchor="middle" fill="#9aa9c1" font-size="11">VERIFIED -> Mode C Audit | MATH_FLAW -> record.md &amp; Round N+1 | TOOLING_BLOCKED -> Keep NL</text>
+
+          <!-- Edges -->
+          <line x1="540" y1="86" x2="417" y2="116" stroke="#4f8cff" stroke-width="1.5" marker-end="url(#arrow)" />
+          <line x1="655" y1="86" x2="654" y2="116" stroke="#4f8cff" stroke-width="1.5" marker-end="url(#arrow)" />
+          <line x1="770" y1="86" x2="892" y2="116" stroke="#4f8cff" stroke-width="1.5" marker-end="url(#arrow)" />
+
+          <line x1="417" y1="174" x2="417" y2="202" stroke="#4f8cff" stroke-width="1.5" marker-end="url(#arrow)" />
+          <line x1="654" y1="174" x2="654" y2="202" stroke="#4f8cff" stroke-width="1.5" marker-end="url(#arrow)" />
+          <line x1="892" y1="174" x2="892" y2="202" stroke="#4f8cff" stroke-width="1.5" marker-end="url(#arrow)" />
+
+          <line x1="417" y1="262" x2="417" y2="290" stroke="#4f8cff" stroke-width="1.5" marker-end="url(#arrow)" />
+          <line x1="654" y1="262" x2="654" y2="290" stroke="#4f8cff" stroke-width="1.5" marker-end="url(#arrow)" />
+          <line x1="892" y1="262" x2="892" y2="290" stroke="#4f8cff" stroke-width="1.5" marker-end="url(#arrow)" />
+
+          <line x1="417" y1="348" x2="540" y2="376" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#arrow-amber)" />
+          <line x1="654" y1="348" x2="655" y2="376" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#arrow-amber)" />
+          <line x1="892" y1="348" x2="770" y2="376" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#arrow-amber)" />
+
+          <line x1="540" y1="434" x2="432" y2="462" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrow-green)" />
+          <line x1="670" y1="434" x2="682" y2="462" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#arrow-amber)" />
+          <line x1="840" y1="434" x2="947" y2="462" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrow-green)" />
+          <line x1="947" y1="520" x2="947" y2="542" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)" />
+
+          <!-- Feedback paths to memory -->
+          <path d="M 315 492 L 246 492 L 246 102 L 240 102" fill="none" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrow-green)" />
+          <path d="M 572 570 L 274 570 L 274 194 L 240 194" fill="none" stroke="#f87171" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow-red)" />
+        </svg>
+      </div>
+    </section>
+
+    <section id="roles">
+      <div class="section-title">
+        <h2>3. Agent Specifications &amp; Permission Matrix</h2>
+        <span>8 Files • 1 Primary + 7 Subagents</span>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" type="button" data-tab="matrix">Role &amp; Permission Matrix</button>
+        <button class="tab-btn" type="button" data-tab="contracts">I/O Contracts &amp; Gate Tokens</button>
+        <button class="tab-btn" type="button" data-tab="isolation">Isolation &amp; Tool Safeguards</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-matrix">
+        <table>
+          <thead>
+            <tr>
+              <th>Agent</th>
+              <th>Mode</th>
+              <th>Makes Math Claims?</th>
+              <th><code>task</code> Permission</th>
+              <th><code>bash</code> Permission</th>
+              <th>Primary Artifact Output</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>cogentic</code></td>
+              <td><span class="badge b-blue">primary</span></td>
+              <td>No (orchestrates only)</td>
+              <td><code>cogentic-*</code>, <code>explore</code>, <code>general</code> allow; <code>*</code> deny</td>
+              <td>Inherited (<code>allow</code>)</td>
+              <td><code>problem.md</code>, <code>record.md</code>, <code>final-solution.md</code></td>
+            </tr>
+            <tr>
+              <td><code>cogentic-summarizer</code></td>
+              <td><span class="badge b-purple">subagent</span></td>
+              <td>No (compresses history)</td>
+              <td><code>deny</code></td>
+              <td><code>deny</code></td>
+              <td><code>rounds/round-NN/briefings/prover-i.md</code></td>
+            </tr>
+            <tr>
+              <td><code>cogentic-prover</code></td>
+              <td><span class="badge b-cyan">subagent</span></td>
+              <td>Yes (natural language)</td>
+              <td><code>deny</code></td>
+              <td>Inherited (<code>allow</code>)</td>
+              <td><code>rounds/round-NN/drafts/prover-i.md</code></td>
+            </tr>
+            <tr>
+              <td><code>cogentic-verifier</code></td>
+              <td><span class="badge b-red">subagent</span></td>
+              <td>Yes (critiques &amp; counterexamples)</td>
+              <td><code>deny</code></td>
+              <td>Inherited (<code>allow</code>)</td>
+              <td><code>rounds/round-NN/verdicts/verifier-i.md</code></td>
+            </tr>
+            <tr>
+              <td><code>cogentic-comparator</code></td>
+              <td><span class="badge b-amber">subagent</span></td>
+              <td>Yes (cross-draft audit)</td>
+              <td><code>deny</code></td>
+              <td>Inherited (<code>allow</code>)</td>
+              <td><code>rounds/round-NN/comparative-review.md</code></td>
+            </tr>
+            <tr>
+              <td><code>cogentic-auditor</code></td>
+              <td><span class="badge b-green">subagent</span></td>
+              <td>Yes (Modes A/B/C)</td>
+              <td><code>deny</code></td>
+              <td>Inherited (<code>allow</code>)</td>
+              <td><code>verified-ledger.md</code>, manuscript &amp; fidelity audits</td>
+            </tr>
+            <tr>
+              <td><code>cogentic-formalizer</code></td>
+              <td><span class="badge b-cyan">subagent</span></td>
+              <td>Formalizes accepted proof</td>
+              <td><code>deny</code></td>
+              <td>Inherited (<code>allow</code>)</td>
+              <td><code>formalization/report.md</code> &amp; Lean 4 files</td>
+            </tr>
+            <tr>
+              <td><code>cogentic-advisor</code></td>
+              <td><span class="badge b-purple">subagent</span></td>
+              <td>No (workflow tuning only)</td>
+              <td><code>deny</code></td>
+              <td><code>deny</code></td>
+              <td><code>.cogentic/standing-instructions.md</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tab-panel" id="tab-contracts">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Individual Verifier Contract (<code>cogentic-verifier</code>)</h3>
+            <pre>VERDICT: PASS | REJECT
+- Critical Flaws (blocking steps / counterexamples)
+- Minor Gaps / Clarity Issues
+- Salvageable Lemmas / Partial Results</pre>
+            <p>Verifies quantifier domains against <code>problem.md</code> and preconditions of every cited ledger item.</p>
+          </div>
+          <div class="card">
+            <h3>Comparative Gate Contract (<code>cogentic-comparator</code>)</h3>
+            <pre>STATUS: ACCEPTED | CONTINUE
+ACCEPTED_DRAFT: &lt;filename or none&gt;
+- Shared Blind Spots &amp; Cross-Draft Findings
+- Per-Draft Comparative Assessment
+- Recommended Directions / Repairs</pre>
+            <p>Can overturn an individual <code>PASS</code> if cross-draft comparison reveals a shared unverified assumption.</p>
+          </div>
+          <div class="card">
+            <h3>Auditor Modes (<code>cogentic-auditor</code>)</h3>
+            <pre>Mode A: Salvage &amp; verify lemmas -> verified-ledger.md
+Mode B: Manuscript Audit -> AUDIT: PASS | FAIL
+Mode C: Lean Fidelity Audit -> AUDIT: PASS | FAIL</pre>
+            <p>Mode C forbids <code>sorry</code>/<code>admit</code>/custom axioms and checks Lean theorem types against <code>problem.md</code>.</p>
+          </div>
+          <div class="card">
+            <h3>Formalizer Triage Contract (<code>cogentic-formalizer</code>)</h3>
+            <pre>FORMALIZATION_STATUS: VERIFIED | MATH_FLAW | TOOLING_BLOCKED
+- File(s), theorem name(s), lake/lean result
+- Plain-math flaw (if MATH_FLAW) or Mathlib gap (if TOOLING_BLOCKED)</pre>
+            <p>Runs strictly post-acceptance so Lean tooling bottlenecks never invalidate a sound natural-language proof.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-isolation">
+        <div class="card">
+          <h3>How Context Isolation &amp; Recursion Guards Work</h3>
+          <p>
+            All 7 subagents explicitly set <code>permission.task: deny</code>, preventing nested subagent sprawl and
+            ensuring the <code>cogentic</code> orchestrator owns global state transitions. <code>cogentic</code> itself
+            denies wildcard <code>task</code> invocations (<code>"*": "deny"</code>) and allows only
+            <code>cogentic-*</code>, <code>explore</code>, and <code>general</code>.
+          </p>
+          <div class="callout">
+            <strong>Important Runtime Note:</strong> In Kilo Code, subagents share workspace read access. Consequently,
+            keeping <code>cogentic-prover</code> blind to sibling drafts in the same round is enforced by prompt contract
+            (only passing its own briefing path and ledger), whereas a standalone Python runner enforces it at the API
+            payload level.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="loop">
+      <div class="section-title">
+        <h2>4. Round Lifecycle Walkthrough</h2>
+        <span>Default Max = 6 Rounds • K = 3 Slots</span>
+      </div>
+      <div class="step-list">
+        <div class="step-item">
+          <div class="step-num">0</div>
+          <div>
+            <h4>Setup &amp; Grounding</h4>
+            <p>
+              Initialize <code>.cogentic/problem.md</code> (including <code>lean4_post_check</code>),
+              <code>verified-ledger.md</code>, <code>record.md</code>, and <code>standing-instructions.md</code>. Delegate
+              codebase or literature reconnaissance to <code>explore</code> (or <code>websearch</code>/<code>webfetch</code>).
+            </p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div>
+            <h4>Direction Allocation</h4>
+            <p>
+              Partition <code>K</code> prover slots across distinct, competing angles—e.g., direct Approach A, structural
+              Approach B, active counterexample/obstruction search, or targeted repair of a near-miss draft.
+            </p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div>
+            <h4>Independent Briefing Synthesis (<code>cogentic-summarizer</code>)</h4>
+            <p>
+              Spawn <code>K</code> parallel summarizers. Each writes a tailored briefing into
+              <code>rounds/round-NN/briefings/prover-i.md</code> summarizing applicable ledger IDs, failed directions, and
+              rigor warnings without dumping raw failure logs.
+            </p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div>
+            <h4>Parallel Natural-Language Proving (<code>cogentic-prover</code>)</h4>
+            <p>
+              Spawn all <code>K</code> provers in one parallel turn. Each reads only <code>problem.md</code>,
+              <code>verified-ledger.md</code>, <code>standing-instructions.md</code>, and its own briefing, then writes
+              natural-language mathematical prose to <code>rounds/round-NN/drafts/prover-i.md</code>.
+            </p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div>
+            <h4>Two-Tier Adversarial Verification (<code>cogentic-verifier</code> + <code>cogentic-comparator</code>)</h4>
+            <p>
+              <code>K</code> isolated verifiers audit drafts individually in parallel; then <code>cogentic-comparator</code>
+              examines all drafts and verdicts side-by-side. Acceptance requires <strong>both</strong>
+              <code>VERDICT: PASS</code> and <code>STATUS: ACCEPTED</code>.
+            </p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div>
+            <h4>Record Update, Lemma Salvaging &amp; Adaptation</h4>
+            <p>
+              If no draft passes both gates: log objections to <code>record.md</code>, run <code>cogentic-auditor</code>
+              (Mode A) to salvage verified lemmas into <code>verified-ledger.md</code>, and run
+              <code>cogentic-advisor</code> to update <code>standing-instructions.md</code> for Round <code>N+1</code>.
+            </p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">6</div>
+          <div>
+            <h4>Manuscript Synthesis &amp; Audit (<code>cogentic-auditor</code> Mode B)</h4>
+            <p>
+              Once accepted, compile <code>.cogentic/final-solution.md</code> and run <code>cogentic-auditor</code>
+              (Mode B) to certify zero semantic drift from <code>problem.md</code> and the accepted draft.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="triage">
+      <div class="section-title">
+        <h2>5. Optional Post-Acceptance Lean 4 Triage</h2>
+        <span>Case 2 Routing</span>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3><span class="badge b-green">VERIFIED</span></h3>
+          <p style="margin-top:0.5rem;">
+            <code>lake build</code> succeeds with zero <code>sorry</code>/<code>admit</code>/custom axioms.
+            <code>cogentic-auditor</code> runs <strong>Mode C (Statement Fidelity Audit)</strong> to confirm the Lean
+            type matches <code>problem.md</code> before final delivery.
+          </p>
+        </div>
+        <div class="card">
+          <h3><span class="badge b-red">MATH_FLAW</span></h3>
+          <p style="margin-top:0.5rem;">
+            Lean exposed an unstated hypothesis, edge case, or false lemma missed by natural-language verifiers.
+            Acceptance is revoked, the plain-math flaw is logged to <code>record.md</code>,
+            <code>cogentic-advisor</code> updates rules, and discovery resumes at <strong>Round N+1</strong>.
+          </p>
+        </div>
+        <div class="card">
+          <h3><span class="badge b-amber">TOOLING_BLOCKED</span></h3>
+          <p style="margin-top:0.5rem;">
+            Math is sound, but Lean hit a Mathlib gap or tactic timeout. After up to 1–2 repair retries,
+            <code>final-solution.md</code> remains <strong>Natural-Language Accepted</strong> and the exact Lean
+            bottleneck is reported in <code>formalization/report.md</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="memory">
+      <div class="section-title">
+        <h2>6. Persistent Disk Memory Schema</h2>
+        <span>.cogentic/problems/&lt;slug&gt;/ Layout</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Workspace Directory Layout (Multi-Problem Safe)</h3>
+          <pre>.cogentic/
+└── problems/
+    └── 01-auction-bound/
+        ├── problem.md
+        ├── verified-ledger.md
+        ├── record.md
+        ├── standing-instructions.md
+        ├── final-solution.md
+        ├── formalization/
+        │   └── report.md
+        └── rounds/
+            └── round-01/
+                ├── briefings/
+                │   ├── prover-1.md
+                │   ├── prover-2.md
+                │   └── prover-3.md
+                ├── drafts/
+                │   ├── prover-1.md
+                │   ├── prover-2.md
+                │   └── prover-3.md
+                ├── verdicts/
+                │   ├── verifier-1.md
+                │   ├── verifier-2.md
+                │   └── verifier-3.md
+                └── comparative-review.md</pre>
+        </div>
+        <div class="card">
+          <h3>Memory Semantics</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Artifact</th>
+                <th>Write Authority</th>
+                <th>Retention Semantics</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>problem.md</code></td>
+                <td><code>cogentic</code></td>
+                <td>Canonical target + <code>lean4_post_check</code> flag</td>
+              </tr>
+              <tr>
+                <td><code>verified-ledger.md</code></td>
+                <td><code>cogentic-auditor</code></td>
+                <td>Certified lemmas (<code>L1..Ln</code>); re-audited on flaw</td>
+              </tr>
+              <tr>
+                <td><code>record.md</code></td>
+                <td><code>cogentic</code></td>
+                <td>Append-only round outcomes &amp; rejections</td>
+              </tr>
+              <tr>
+                <td><code>standing-instructions.md</code></td>
+                <td><code>cogentic-advisor</code></td>
+                <td>Living pruned rulebook across rounds</td>
+              </tr>
+              <tr>
+                <td><code>formalization/report.md</code></td>
+                <td><code>cogentic-formalizer</code></td>
+                <td>Post-acceptance Lean triage &amp; diagnostics</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Cogentic-Kilo • Adapted from arXiv:2609.40324 for Kilo Code</span>
+      <span>MIT License • Open Source Architecture Documentation</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const toggle = document.getElementById("themeToggle");
+      const saved = localStorage.getItem("cogentic-kilo-theme");
+      if (saved === "light") root.setAttribute("data-theme", "light");
+
+      toggle.addEventListener("click", () => {
+        const isLight = root.getAttribute("data-theme") === "light";
+        if (isLight) {
+          root.removeAttribute("data-theme");
+          localStorage.setItem("cogentic-kilo-theme", "dark");
+        } else {
+          root.setAttribute("data-theme", "light");
+          localStorage.setItem("cogentic-kilo-theme", "light");
+        }
+      });
+
+      const buttons = document.querySelectorAll(".tab-btn");
+      const panels = document.querySelectorAll(".tab-panel");
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          buttons.forEach((b) => b.classList.remove("active"));
+          panels.forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById("tab-" + target).classList.add("active");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
