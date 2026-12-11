@@ -46,6 +46,24 @@ Always pass the exact `PROBLEM_DIR` path (and target file paths) to every subage
 2. Set `lean4_post_check: true` in `PROBLEM_DIR/problem.md` if the user requested Lean 4 checking/formalization (or if the workspace contains `lean-toolchain` / `lakefile.lean` / `lakefile.toml` and the user did not request prose-only). Otherwise set `lean4_post_check: false`.
 3. If workspace files, existing code/proofs, or literature context are relevant, delegate reconnaissance to `explore` (or use `websearch`/`webfetch`) before Round 1, or mid-run if rounds stall on missing definitions/lemmas.
 
+### Step 0.5: User-Submitted Proof Entry ("Verify & Repair My Proof" — Round `00`)
+If the user provides their own candidate proof (or solution/sketch) to verify and fix if wrong:
+1. Save the user's unmodified proof verbatim to `PROBLEM_DIR/rounds/round-00/drafts/user-proof.md`.
+2. Run **Two-Tier Adversarial Verification** on Round `00` before spawning any provers:
+   - Spawn `cogentic-verifier` on `PROBLEM_DIR/rounds/round-00/drafts/user-proof.md`, writing to `PROBLEM_DIR/rounds/round-00/verdicts/verifier-user.md`.
+   - Spawn `cogentic-comparator` on `PROBLEM_DIR/rounds/round-00/` for an independent second-pass blind-spot check, writing `PROBLEM_DIR/rounds/round-00/comparative-review.md`.
+3. **If accepted (`VERDICT: PASS` AND `STATUS: ACCEPTED`):**
+   - Proceed directly to **Post-Acceptance Synthesis, Manuscript Audit & Optional Lean 4 Formalization** (preserving the user's valid proof structure, clearly reporting verification results).
+4. **If rejected (`VERDICT: REJECT` OR `STATUS: CONTINUE`):**
+   - Log the exact failing steps, missing hypotheses, or counterexamples to `PROBLEM_DIR/record.md`.
+   - Spawn `cogentic-auditor` (**Mode A**) on `round-00` to salvage any sound intermediate lemmas from `user-proof.md` into `PROBLEM_DIR/verified-ledger.md`.
+   - Spawn `cogentic-advisor` on `round-00` to update `PROBLEM_DIR/standing-instructions.md` with guardrails targeting the exact flaw(s) exposed.
+   - Proceed into **Round `01`** with `K >= 3` parallel prover slots partitioned as:
+     - **Slot 1:** Targeted repair of the user's proof (`user-proof.md`), reusing salvaged ledger lemmas and fixing the exact flagged gaps.
+     - **Slot 2:** Independent alternative proof strategy (avoiding the user's blocked path).
+     - **Slot 3:** Active counterexample / obstruction search (testing whether the claim is false or requires a sharper hypothesis).
+     *(When presenting the final result after repair, clearly explain both where the user's original proof failed and the verified proof or counterexample.)*
+
 ### Each Round `NN` (default max rounds = 6 unless the user specifies otherwise)
 
 1. **Plan & Allocate Directions**

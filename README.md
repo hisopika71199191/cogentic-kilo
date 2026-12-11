@@ -158,6 +158,9 @@ cogentic-verifier (subagent)
   kilo --agent cogentic
   ```
 - **VS Code Extension:** Reload the VS Code window (`Developer: Reload Window`) if it was already open, then select **`cogentic`** from the mode picker.
+- **Two entry workflows:**
+  1. **Prove from scratch:** Give `cogentic` a theorem/conjecture (and optionally ask for post-acceptance Lean 4 verification).
+  2. **Verify & repair your own proof (Round `00`):** Paste a problem alongside your draft proof and ask `cogentic` to verify it. It saves your draft to `rounds/round-00/drafts/user-proof.md`, runs zero-trust verification + second-pass blind-spot review, and—if rejected—salvages any valid lemmas into `verified-ledger.md` and launches Round `01` with Slot 1 repairing your proof, Slot 2 trying an independent approach, and Slot 3 searching for a counterexample.
 
 ### 3. Runtime Workspace State (`.cogentic/problems/<slug>/`)
 

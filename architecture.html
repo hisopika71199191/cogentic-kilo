@@ -790,11 +790,16 @@ Mode C: Lean Fidelity Audit -> AUDIT: PASS | FAIL</pre>
         <div class="step-item">
           <div class="step-num">0</div>
           <div>
-            <h4>Setup &amp; Grounding</h4>
+            <h4>Setup, Grounding &amp; Optional User-Proof Entry (Round <code>00</code>)</h4>
             <p>
-              Initialize <code>.cogentic/problem.md</code> (including <code>lean4_post_check</code>),
-              <code>verified-ledger.md</code>, <code>record.md</code>, and <code>standing-instructions.md</code>. Delegate
-              codebase or literature reconnaissance to <code>explore</code> (or <code>websearch</code>/<code>webfetch</code>).
+              Initialize <code>problem.md</code> (including <code>lean4_post_check</code>),
+              <code>verified-ledger.md</code>, <code>record.md</code>, and <code>standing-instructions.md</code> inside
+              <code>.cogentic/problems/&lt;slug&gt;/</code>. If the user supplies a draft proof, save it as
+              <code>rounds/round-00/drafts/user-proof.md</code> and run <code>cogentic-verifier</code> +
+              <code>cogentic-comparator</code> immediately: if <code>PASS</code>, advance to manuscript/Lean audit; if
+              <code>REJECT</code>, salvage valid lemmas via <code>cogentic-auditor</code>, update rules via
+              <code>cogentic-advisor</code>, and seed Round <code>01</code> with Slot 1 repairing the user's draft,
+              Slot 2 exploring an alternative proof, and Slot 3 searching for a counterexample.
             </p>
           </div>
         </div>
