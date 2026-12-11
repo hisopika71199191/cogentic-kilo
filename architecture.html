@@ -749,13 +749,14 @@ ACCEPTED_DRAFT: &lt;filename or none&gt;
             <pre>Mode A: Salvage &amp; verify lemmas -> verified-ledger.md
 Mode B: Manuscript Audit -> AUDIT: PASS | FAIL
 Mode C: Lean Fidelity Audit -> AUDIT: PASS | FAIL</pre>
-            <p>Mode C forbids <code>sorry</code>/<code>admit</code>/custom axioms and checks Lean theorem types against <code>problem.md</code>.</p>
+            <p>Mode C checks <code>#print axioms</code> (standard Lean axioms only), totalization guards, non-vacuity witnesses, and 1-to-1 fidelity to <code>problem.md</code>.</p>
           </div>
           <div class="card">
             <h3>Formalizer Triage Contract (<code>cogentic-formalizer</code>)</h3>
             <pre>FORMALIZATION_STATUS: VERIFIED | MATH_FLAW | TOOLING_BLOCKED
-- File(s), theorem name(s), lake/lean result
-- Plain-math flaw (if MATH_FLAW) or Mathlib gap (if TOOLING_BLOCKED)</pre>
+- Preflight: cache get + search_paper_lib / Mathlib reuse
+- Hygiene: 0 sorry, 0 native_decide, guarded totalizations
+- Non-vacuity witness for custom predicates/structures</pre>
             <p>Runs strictly post-acceptance so Lean tooling bottlenecks never invalidate a sound natural-language proof.</p>
           </div>
         </div>

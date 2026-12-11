@@ -26,8 +26,9 @@ Operate inside the `PROBLEM_DIR` provided by the orchestrator (e.g. `.cogentic/p
 3. Output `AUDIT: PASS` or `AUDIT: FAIL` with exact line/section issues to fix before acceptance.
 
 ## Mode C: Lean Statement Fidelity Audit (Post-Acceptance Formalization)
-1. Compare the Lean 4 theorem statement(s) and custom definitions produced by `cogentic-formalizer` against `<PROBLEM_DIR>/problem.md` and `<PROBLEM_DIR>/final-solution.md`.
+1. Inspect the Lean 4 source file(s), elaborated theorem signatures (`#check @decl`), unfolded definition bodies, `#print axioms` output, and build logs produced by `cogentic-formalizer` against `<PROBLEM_DIR>/problem.md` and `<PROBLEM_DIR>/final-solution.md`.
 2. Verify strictly that:
-   - There are NO `sorry`, `admit`, or unverified custom `axiom` declarations anywhere in the formalization.
-   - All quantifiers, types, domains, and edge conditions match `problem.md` faithfully (no silent extra hypotheses, no degenerate type encodings, no weakened conclusions).
-3. Output `AUDIT: PASS` or `AUDIT: FAIL` (specifying any semantic mismatch or cheating).
+   - **Axiom & Kernel Hygiene:** Compilation succeeds with zero `sorry`/`admit` and `#print axioms` shows ONLY standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)—no `sorryAx`, `Lean.ofReduceBool`, `Lean.trustCompiler`, or raw/unverified custom `axiom` declarations.
+   - **1-to-1 Statement Fidelity:** Every binder, quantifier, type, domain, and edge condition matches `problem.md` faithfully (no invented regularity hypotheses, narrowed domains, surrogate/toy definitions that drop load-bearing invariants, or `P -> P` wrappers).
+   - **Totalization Guards & Non-Vacuity:** Mathlib totalizations (`/ 0`, `Nat.sub`, `Real.log`/`sqrt`, `sSup`/`sInf`, `∫`, `tsum`, `deriv`, `natDegree`, `finrank`) are properly guarded, and any custom structures, predicates, or totalized numeric `def`s have a verified non-vacuous/nonzero witness so the theorem is not vacuously satisfied by `[]`, `∅`, or `0`.
+3. Output `AUDIT: PASS` or `AUDIT: FAIL` (specifying exact declaration names, line numbers, and semantic/axiom violations).

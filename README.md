@@ -191,10 +191,11 @@ Each distinct problem is isolated under its own slugged directory so you can sol
 
 ### Why Natural-Language Discovery + Post-Acceptance Lean 4?
 - **Preserves creative exploration:** In `arXiv:2609.40324`, provers reason in natural-language mathematical prose so open conjectures are not stalled by Lean tactic debugging or missing Mathlib definitions.
-- **Two-way Lean failure triage:** When Lean 4 checking is enabled (`lean4_post_check: true`), `cogentic-formalizer` runs **only after** `.cogentic/final-solution.md` clears both adversarial verifiers and manuscript audit:
+- **Hardened post-acceptance formalization (`cogentic-formalizer` + `cogentic-auditor` Mode C):** Incorporates strict formalization hygiene—search-before-defining (compatible with `Mathlib`, `PaperLib`, `TauCeti`, `cslib`, and `cslib-frontier` + `lake exe cache get`), zero `sorry`/`native_decide`, standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`), guarded Mathlib totalizations (`/ 0`, `Nat.sub`, `Real.log`, `sSup`/`sInf`, `∫`), and mandatory non-vacuity witnesses for custom structures/predicates.
+- **Two-way Lean failure triage:** When Lean 4 checking is enabled (`lean4_post_check: true`), `cogentic-formalizer` runs **only after** `final-solution.md` clears both adversarial verifiers and manuscript audit:
   - `MATH_FLAW` (Lean exposes an unstated hypothesis, edge case, or false lemma) → revokes acceptance, logs the plain-math flaw to `record.md`, updates `standing-instructions.md`, and re-enters the natural-language loop at Round `N+1`.
-  - `TOOLING_BLOCKED` (Mathlib gap, tactic timeout, or API friction on a sound proof) → preserves `.cogentic/final-solution.md` as **Natural-Language Accepted** and reports the exact formalization bottleneck without forcing provers to re-prove a valid theorem.
-  - `VERIFIED` → triggers `cogentic-auditor` **Mode C** to verify statement fidelity (zero `sorry`, zero custom axioms, zero silent hypothesis strengthening) before final delivery.
+  - `TOOLING_BLOCKED` (Mathlib/PaperLib gap, tactic timeout, or environment limit on a sound proof) → preserves `final-solution.md` as **Natural-Language Accepted** and reports the exact formalization bottleneck without forcing provers to re-prove a valid theorem.
+  - `VERIFIED` → triggers `cogentic-auditor` **Mode C** to verify `#print axioms` hygiene, totalization guards, non-vacuity witnesses, and 1-to-1 statement fidelity against `problem.md` before final delivery.
 - **No runtime paper lookups:** All operational instructions are embedded directly in `agents/*.md` without external citations or URLs that could trigger unnecessary web fetches.
 
 ### Architectural Comparison with Standalone Python Harnesses

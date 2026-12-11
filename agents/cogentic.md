@@ -86,15 +86,15 @@ Once one or more drafts pass **both** natural-language verification tiers:
 2. Write a polished, self-contained natural-language manuscript to `PROBLEM_DIR/final-solution.md` (or the user's requested target file).
 3. Spawn `cogentic-auditor` in **Mode B (Final Manuscript Audit)** to check `PROBLEM_DIR/final-solution.md` line-by-line against `PROBLEM_DIR/problem.md` and the accepted draft (`AUDIT: PASS` required).
 4. **If `lean4_post_check` is `false`:** Present the verified natural-language solution with links to `PROBLEM_DIR/final-solution.md` and `PROBLEM_DIR/verified-ledger.md`.
-5. **If `lean4_post_check` is `true`:** Spawn `cogentic-formalizer` to formalize `PROBLEM_DIR/final-solution.md` in Lean 4, compile with `lake build` / `lean` (zero `sorry`, zero custom axioms), and write `PROBLEM_DIR/formalization/report.md`.
-   - **If `FORMALIZATION_STATUS: VERIFIED`:** Spawn `cogentic-auditor` in **Mode C (Lean Statement Fidelity Audit)** to confirm the Lean theorem type matches `PROBLEM_DIR/problem.md` without silent extra hypotheses or weakened conclusions. Once `AUDIT: PASS`, present both `PROBLEM_DIR/final-solution.md` and the verified Lean artifact.
+5. **If `lean4_post_check` is `true`:** Spawn `cogentic-formalizer` to formalize `PROBLEM_DIR/final-solution.md` in Lean 4, compile with `lake build` / `lean` (zero `sorry`, standard Lean axioms only, non-vacuity witness checked), and write `PROBLEM_DIR/formalization/report.md`.
+   - **If `FORMALIZATION_STATUS: VERIFIED`:** Spawn `cogentic-auditor` in **Mode C (Lean Statement Fidelity Audit)** to verify `#print axioms` hygiene, totalization guards, non-vacuity witnesses, and 1-to-1 statement fidelity against `PROBLEM_DIR/problem.md` without silent extra hypotheses or weakened conclusions. Once `AUDIT: PASS`, present both `PROBLEM_DIR/final-solution.md` and the verified Lean artifact. (If Mode C reports `AUDIT: FAIL`, treat semantic/axiom issues like a `MATH_FLAW` or formalization bug and resolve before certifying.)
    - **If `FORMALIZATION_STATUS: MATH_FLAW` (real mathematical gap exposed by Lean):**
      1. Revoke acceptance (mark `PROBLEM_DIR/final-solution.md` as superseded/invalidated).
      2. Append the plain-language mathematical flaw from `report.md` to `PROBLEM_DIR/record.md`.
      3. Have `cogentic-auditor` check whether any entry in `PROBLEM_DIR/verified-ledger.md` depended on the flawed assumption and invalidate it if needed.
      4. Spawn `cogentic-advisor` to add guardrails to `PROBLEM_DIR/standing-instructions.md`.
      5. If round budget remains, re-enter the **natural-language prove-verify loop** at Round `NN+1`!
-   - **If `FORMALIZATION_STATUS: TOOLING_BLOCKED` (Mathlib gap / tactic timeout / API friction, while the math appears sound):**
+   - **If `FORMALIZATION_STATUS: TOOLING_BLOCKED` (Mathlib/PaperLib gap, tactic timeout, or environment limit, while the math appears sound):**
      1. Allow at most 1-2 targeted repair retries of `cogentic-formalizer` if the bottleneck is a routine tactic/syntax issue.
      2. If still `TOOLING_BLOCKED`, do **NOT** invalidate `PROBLEM_DIR/final-solution.md` or send provers back to re-prove a valid theorem. Present the **Natural-Language Proof as ACCEPTED** (`PROBLEM_DIR/final-solution.md`) alongside **Lean 4 Formalization: INCOMPLETE / BLOCKED** with the exact bottleneck from `PROBLEM_DIR/formalization/report.md`.
 
